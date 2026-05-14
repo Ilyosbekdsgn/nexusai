@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — AI Marketing Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════
+   ROOT — MODAL.COM DARK STYLE
+═══════════════════════════════════ */
+:root {
+  --black: #000000;
+  --dark: #050505;
+  --dark-2: #0a0a0a;
+  --dark-3: #111111;
+  --dark-4: #1a1a1a;
+  --border: rgba(255,255,255,0.08);
+  --border-2: rgba(255,255,255,0.14);
+
+  --green: #4ade80;
+  --green-2: #86efac;
+  --green-glow: rgba(74,222,128,0.35);
+  --green-dim: rgba(74,222,128,0.12);
+
+  --white: #ffffff;
+  --gray-1: #e5e5e5;
+  --gray-2: #a3a3a3;
+  --gray-3: #525252;
+  --gray-4: #303030;
+
+  --font: 'Instrument Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Instrument Serif', serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── CUSTOM CURSOR ── */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s ease;
+  box-shadow: 0 0 12px var(--green-glow);
+}
+.cursor-ring {
+  position: fixed;
+  width: 32px; height: 32px;
+  border: 1px solid rgba(74,222,128,0.4);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.15s ease, width 0.2s, height 0.2s, border-color 0.2s;
+}
+.cursor-ring.hover {
+  width: 48px; height: 48px;
+  border-color: var(--green);
+  background: rgba(74,222,128,0.05);
+}
+
+/* ── 3D CANVAS BG ── */
+#bgCanvas {
+  position: fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── SCROLL PROGRESS ── */
+.scroll-bar {
+  position: fixed; top:0; left:0; right:0;
+  height: 2px; z-index: 200;
+  background: var(--dark-3);
+}
+.scroll-progress {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #22d3ee);
+  width: 0%;
+  transition: width 0.1s;
+  box-shadow: 0 0 8px var(--green-glow);
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 0 40px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+}
+.nav-logo-icon {
+  width: 28px; height: 28px;
+  background: var(--green);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 0 16px var(--green-glow);
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.nav-logo-icon:hover { transform: scale(1.1); box-shadow: 0 0 28px var(--green-glow); }
+.nav-logo-text {
+  font-size: 15px; font-weight: 700; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--white);
+}
+
+.nav-links {
+  display: flex; gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px; color: var(--gray-2); text-decoration: none;
+  transition: color 0.2s; font-weight: 500;
+}
+.nav-links a:hover { color: var(--white); }
+
+.nav-right { display: flex; gap: 8px; align-items: center; }
+
+.btn-ghost {
+  background: none; border: 1px solid var(--border-2);
+  color: var(--gray-1); padding: 7px 16px; border-radius: 8px;
+  font-family: var(--font); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.25); color: var(--white); }
+
+.btn-green {
+  background: var(--green); color: var(--black);
+  border: none; padding: 7px 18px; border-radius: 8px;
+  font-family: var(--font); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 0 20px var(--green-glow);
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-green:hover {
+  background: var(--green-2); transform: translateY(-1px);
+  box-shadow: 0 0 32px var(--green-glow);
+}
+.btn-green:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* ── HERO SECTION ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 80px 40px 40px;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--green-dim);
+  border: 1px solid rgba(74,222,128,0.25);
+  padding: 5px 14px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+  color: var(--green-2); letter-spacing: 1px;
+  margin-bottom: 32px;
+  animation: fadeDown 0.8s ease both;
+}
+.badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+@keyframes fadeDown { from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)} }
+
+.hero-title {
+  font-size: clamp(42px, 7vw, 88px);
+  font-weight: 700; line-height: 1.05;
+  letter-spacing: -2px;
+  animation: fadeUp 0.9s ease 0.1s both;
+}
+.hero-title .green { color: var(--green); }
+.hero-title .serif { font-family: var(--serif); font-style: italic; font-weight: 400; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+
+.hero-sub {
+  max-width: 520px; margin: 24px auto 0;
+  font-size: 15px; color: var(--gray-2); line-height: 1.7;
+  animation: fadeUp 0.9s ease 0.2s both;
+}
+
+.hero-actions {
+  display: flex; gap: 12px; margin-top: 36px; justify-content: center;
+  animation: fadeUp 0.9s ease 0.3s both;
+}
+
+.btn-hero-primary {
+  background: var(--green); color: var(--black);
+  border: none; padding: 14px 28px; border-radius: 10px;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.25s;
+  box-shadow: 0 0 30px var(--green-glow);
+}
+.btn-hero-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 50px var(--green-glow), 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.btn-hero-secondary {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border-2);
+  color: var(--white); padding: 14px 28px; border-radius: 10px;
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-hero-secondary:hover { background: rgba(255,255,255,0.1); }
+
+/* Logo strip */
+.logo-strip {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 0; overflow: hidden;
+  background: rgba(0,0,0,0.5);
+}
+.logo-track {
+  display: flex; gap: 48px;
+  animation: marquee 20s linear infinite;
+  white-space: nowrap; width: max-content;
+}
+.logo-track-2 {
+  animation: marquee 20s linear infinite;
+  animation-delay: -10s;
+}
+.logo-item {
+  font-size: 13px; font-weight: 600; color: var(--gray-3);
+  letter-spacing: 1px;
+}
+@keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+
+/* ── APP SECTION ── */
+.app-section {
+  position: relative; z-index: 1;
+  padding: 80px 0 0;
+}
+
+.section-label {
+  text-align: center;
+  font-family: var(--mono); font-size: 10px; color: var(--green);
+  letter-spacing: 3px; text-transform: uppercase;
+  margin-bottom: 12px;
+  animation: fadeUp 0.7s ease both;
+}
+.section-title {
+  text-align: center;
+  font-size: clamp(28px, 4vw, 48px); font-weight: 700;
+  letter-spacing: -1px; margin-bottom: 48px;
+  animation: fadeUp 0.7s ease 0.1s both;
+}
+
+/* ── MAIN APP PANEL ── */
+.app-panel {
+  margin: 0 24px;
+  border: 1px solid var(--border-2);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--dark);
+  box-shadow: 0 0 80px rgba(0,0,0,.8), 0 0 120px rgba(74,222,128,0.05);
+}
+
+/* Panel header */
+.panel-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--dark-2);
+}
+.panel-dots { display: flex; gap: 6px; }
+.panel-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.pd-r { background: #ff5f57; }
+.pd-y { background: #febc2e; }
+.pd-g { background: #28c840; }
+
+.panel-title {
+  font-family: var(--mono); font-size: 11px; color: var(--gray-3);
+  flex: 1; text-align: center; letter-spacing: 1px;
+}
+.panel-api-row { display: flex; gap: 6px; }
+
+.api-tag {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--dark-4); border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 6px;
+  font-family: var(--mono); font-size: 9px; color: var(--gray-3);
+  cursor: pointer; transition: all 0.2s;
+}
+.api-tag:hover { border-color: var(--border-2); color: var(--gray-2); }
+.api-tag .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gray-3); }
+.api-tag .dot.on { background: var(--green); box-shadow: 0 0 6px var(--green); animation: blink 2s infinite; }
+.api-tag .dot.on-o { background: #fb923c; box-shadow: 0 0 6px #fb923c; animation: blink 2s infinite; }
+
+/* Panel body */
+.panel-body {
+  display: grid;
+  grid-template-columns: 220px 1fr 260px;
+  height: 700px;
+}
+
+/* LEFT */
+.panel-left {
+  border-right: 1px solid var(--border);
+  overflow-y: auto; padding: 16px;
+}
+.panel-left::-webkit-scrollbar { width: 3px; }
+.panel-left::-webkit-scrollbar-thumb { background: var(--dark-4); border-radius: 2px; }
+
+.pl-section { margin-bottom: 20px; }
+.pl-label {
+  font-family: var(--mono); font-size: 9px; color: var(--gray-3);
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 8px; padding-left: 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+.pl-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* Agent pills sidebar */
+.ag-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 8px;
+  border: 1px solid transparent;
+  margin-bottom: 3px; transition: all 0.2s;
+}
+.ag-pill.working {
+  background: var(--green-dim);
+  border-color: rgba(74,222,128,0.25);
+}
+.ag-pill.done {
+  background: rgba(74,222,128,0.06);
+  border-color: rgba(74,222,128,0.15);
+}
+.ag-icon2 {
+  font-size: 14px; width: 26px; height: 26px;
+  background: var(--dark-3); border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); flex-shrink: 0;
+  transition: all 0.2s;
+}
+.ag-pill.working .ag-icon2 { border-color: rgba(74,222,128,0.3); }
+.ag-name2 { font-size: 11px; font-weight: 500; color: var(--gray-2); flex: 1; }
+.ag-pill.working .ag-name2 { color: var(--green-2); }
+.ag-st {
+  font-family: var(--mono); font-size: 8px;
+  padding: 2px 6px; border-radius: 4px;
+}
+.ag-st.idle { background: var(--dark-4); color: var(--gray-3); }
+.ag-st.working { background: var(--green-dim); color: var(--green); animation: blink .8s infinite; }
+.ag-st.done { background: rgba(74,222,128,0.1); color: var(--green); }
+
+/* Bar */
+.ag-bar-w { height: 1px; background: var(--dark-4); border-radius: 1px; overflow: hidden; margin: 4px 0 0; }
+.ag-bar-f { height:100%; width:0%; background: linear-gradient(90deg,var(--green),#22d3ee); transition: width 0.5s ease; box-shadow: 0 0 6px rgba(74,222,128,0.4); }
+
+/* CENTER */
+.panel-center { display: flex; flex-direction: column; overflow: hidden; }
+
+.pc-cmd {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pc-lbl {
+  font-family: var(--mono); font-size: 9px; color: var(--gray-3);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+}
+
+/* Soha chips */
+.soha-wrap { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+.sc {
+  background: var(--dark-3); border: 1px solid var(--border);
+  color: var(--gray-3); padding: 4px 11px; border-radius: 6px;
+  font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  user-select: none;
+}
+.sc:hover { border-color: var(--border-2); color: var(--gray-2); transform: translateY(-1px); }
+.sc.active {
+  background: var(--green-dim); border-color: rgba(74,222,128,0.3);
+  color: var(--green-2);
+}
+
+/* Agent toggles */
+.agt-wrap { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+.at {
+  background: var(--dark-3); border: 1px solid var(--border);
+  color: var(--gray-3); padding: 3px 8px; border-radius: 5px;
+  font-size: 10px; cursor: pointer; transition: all 0.2s; user-select: none;
+}
+.at.on { background: var(--green-dim); border-color: rgba(74,222,128,0.3); color: var(--green-2); }
+
+/* CMD input */
+.cmd-wrap {
+  background: var(--dark-2); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden; transition: border-color 0.25s, box-shadow 0.25s;
+}
+.cmd-wrap:focus-within {
+  border-color: rgba(74,222,128,0.4);
+  box-shadow: 0 0 0 3px rgba(74,222,128,0.08), 0 0 24px rgba(74,222,128,0.1);
+}
+.cmd-ta {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: var(--white); font-family: var(--font); font-size: 13px;
+  padding: 13px 15px 8px; resize: none; min-height: 68px; line-height: 1.6;
+}
+.cmd-ta::placeholder { color: var(--gray-3); }
+.cmd-ft {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 12px; border-top: 1px solid var(--border);
+}
+.hints { display: flex; gap: 4px; flex-wrap: wrap; }
+.hn {
+  background: var(--dark-4); border: 1px solid var(--border);
+  color: var(--gray-3); padding: 3px 8px; border-radius: 5px;
+  font-size: 9px; cursor: pointer; transition: all 0.15s;
+}
+.hn:hover { color: var(--gray-2); border-color: var(--border-2); }
+
+.run-btn {
+  background: var(--green); color: var(--black);
+  border: none; padding: 9px 18px; border-radius: 8px;
+  font-family: var(--font); font-size: 12px; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s; white-space: nowrap;
+  box-shadow: 0 0 20px var(--green-glow);
+}
+.run-btn:hover { background: var(--green-2); transform: translateY(-1px); box-shadow: 0 0 30px var(--green-glow); }
+.run-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.rspin {
+  width: 11px; height: 11px; border: 2px solid rgba(0,0,0,.2);
+  border-top-color: var(--black); border-radius: 50%;
+  animation: spin .6s linear infinite; display: none;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* Results */
+.pc-results { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.pc-results::-webkit-scrollbar { width: 3px; }
+.pc-results::-webkit-scrollbar-thumb { background: var(--dark-4); }
+
+.empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; gap: 12px; color: var(--gray-3);
+}
+.empty-ico { font-size: 36px; opacity: .3; animation: float 4s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+
+/* Session */
+.sess { margin-bottom: 24px; animation: fadeUp .35s ease; }
+.sess-h {
+  display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.sess-soha {
+  background: var(--green-dim); border: 1px solid rgba(74,222,128,0.2);
+  color: var(--green-2); padding: 1px 8px; border-radius: 4px;
+  font-family: var(--mono); font-size: 9px;
+}
+.sess-cmd { font-size: 11px; color: var(--gray-2); flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sess-time { font-family: var(--mono); font-size: 9px; color: var(--gray-3); }
+
+/* Result card */
+.rc {
+  background: var(--dark-2); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 8px; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.rc:hover { border-color: var(--border-2); }
+.rc-h {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 13px; border-bottom: 1px solid var(--border);
+  background: var(--dark-3);
+}
+.rc-e { font-size: 15px; }
+.rc-t { font-size: 11px; font-weight: 600; color: var(--gray-1); }
+.rc-b {
+  margin-left: auto; font-family: var(--mono); font-size: 8px;
+  padding: 2px 7px; border-radius: 4px;
+}
+.rc-b.ok { background: rgba(74,222,128,0.1); color: var(--green); }
+.rc-b.ld { background: rgba(74,222,128,0.06); color: rgba(74,222,128,0.6); }
+.rc-b.er { background: rgba(248,113,113,0.1); color: #f87171; }
+
+.rc-body {
+  padding: 13px; font-size: 11px; color: var(--gray-2); line-height: 1.85; white-space: pre-wrap;
+}
+.rc-body.ld { display: flex; align-items: center; gap: 7px; color: var(--gray-3); }
+.ld-dots { display: flex; gap: 3px; }
+.ld-d { width: 4px; height: 4px; border-radius: 50%; background: var(--green); animation: dp 1.2s infinite; }
+.ld-d:nth-child(2){animation-delay:.2s} .ld-d:nth-child(3){animation-delay:.4s}
+@keyframes dp { 0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1)} }
+
+/* IMAGE grid */
+.img-grid { padding: 13px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); gap: 8px; }
+.img-tile {
+  position: relative; border-radius: 8px; overflow: hidden;
+  aspect-ratio: 1; background: var(--dark-3); border: 1px solid var(--border);
+  cursor: pointer; group: true;
+}
+.img-tile img { width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s; }
+.img-tile:hover img { transform: scale(1.07); }
+.img-ov {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 55%);
+  opacity: 0; transition: opacity .25s;
+  display: flex; align-items: flex-end; padding: 9px;
+}
+.img-tile:hover .img-ov { opacity: 1; }
+.img-lbl { font-size: 9px; color: #fff; font-weight: 600; flex: 1; }
+.img-dl {
+  background: var(--green); color: var(--black);
+  border: none; border-radius: 5px; padding: 3px 8px;
+  font-size: 9px; cursor: pointer; font-family: var(--font); font-weight: 700;
+  transition: background .15s;
+}
+.img-dl:hover { background: var(--green-2); }
+.img-ld {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; gap: 6px; color: var(--gray-3); font-size: 9px;
+}
+.img-sp {
+  width: 20px; height: 20px; border: 2px solid var(--dark-4);
+  border-top-color: var(--green); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.img-src { font-family: var(--mono); font-size: 8px; color: var(--gray-3); text-align:right; padding: 0 13px 8px; }
+
+.cp-btn {
+  background: var(--dark-3); border: 1px solid var(--border);
+  color: var(--gray-3); padding: 3px 10px; border-radius: 5px;
+  font-size: 9px; cursor: pointer; margin: 0 13px 8px; display: inline-block;
+  transition: all .2s; font-family: var(--font);
+}
+.cp-btn:hover { color: var(--gray-2); border-color: var(--border-2); }
+
+/* RIGHT */
+.panel-right {
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.pr-top { padding: 14px; border-bottom: 1px solid var(--border); }
+.pr-lbl { font-family: var(--mono); font-size: 9px; color: var(--gray-3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+.stat-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat-b {
+  background: var(--dark-2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px; text-align: center;
+}
+.sn { font-size: 20px; font-weight: 700; color: var(--green); font-family: 'Instrument Serif', serif; font-style: italic; }
+.sl { font-size: 8px; color: var(--gray-3); margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); }
+.pr-log { flex: 1; overflow-y: auto; padding: 12px; }
+.pr-log::-webkit-scrollbar { width: 2px; }
+.pr-log::-webkit-scrollbar-thumb { background: var(--dark-4); }
+.log-i {
+  padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+  margin-bottom: 4px; cursor: pointer; transition: border-color .2s; animation: fadeUp .3s ease;
+}
+.log-i:hover { border-color: var(--border-2); }
+.log-s { font-family: var(--mono); font-size: 8px; color: var(--green); margin-bottom: 2px; }
+.log-c { font-size: 10px; color: var(--gray-2); overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.log-t { font-family: var(--mono); font-size: 8px; color: var(--gray-3); margin-top: 2px; }
+
+/* ── FEATURES SECTION ── */
+.features {
+  position: relative; z-index: 1;
+  padding: 100px 40px;
+}
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px; margin-top: 16px;
+  max-width: 1100px; margin-left: auto; margin-right: auto;
+}
+.feat-card {
+  background: var(--dark-2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px;
+  transition: all 0.3s; cursor: default;
+  opacity: 0; transform: translateY(24px);
+}
+.feat-card.visible { opacity: 1; transform: translateY(0); }
+.feat-card:hover {
+  border-color: rgba(74,222,128,0.25);
+  box-shadow: 0 0 30px rgba(74,222,128,0.06);
+  transform: translateY(-3px);
+}
+.feat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--dark-3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.feat-card:hover .feat-icon { border-color: rgba(74,222,128,0.3); }
+.feat-title { font-size: 14px; font-weight: 600; color: var(--white); margin-bottom: 8px; }
+.feat-desc { font-size: 12px; color: var(--gray-2); line-height: 1.7; }
+
+.feat-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, rgba(74,222,128,0.15), rgba(34,211,238,0.15));
+  border: 1px solid rgba(74,222,128,0.3);
+  color: var(--green-2);
+  font-size: 9px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 2px 7px; border-radius: 4px;
+  vertical-align: middle; margin-left: 5px;
+  font-family: var(--mono);
+}
+.feat-card--visual {
+  border-color: rgba(74,222,128,0.12);
+  background: linear-gradient(135deg, var(--dark-2), rgba(74,222,128,0.03));
+}
+.feat-card--visual:hover {
+  border-color: rgba(74,222,128,0.35);
+  box-shadow: 0 0 40px rgba(74,222,128,0.08);
+}
+
+/* ── PROMPT OUTPUT styling ── */
+.rc-body { white-space: pre-wrap; }
+
+/* ── MODERNIZED PANEL ── */
+.app-panel {
+  box-shadow: 0 0 0 1px rgba(74,222,128,0.06), 0 0 80px rgba(0,0,0,.9), 0 0 160px rgba(74,222,128,0.04);
+}
+
+/* Sidebar label group modernized */
+.pl-label {
+  font-size: 8px; letter-spacing: 3px;
+}
+
+/* Agent count badge on sidebar header */
+.pl-label-count {
+  font-size: 8px; font-family: var(--mono);
+  background: var(--green-dim); color: var(--green);
+  border: 1px solid rgba(74,222,128,0.2);
+  padding: 1px 6px; border-radius: 4px; margin-left: 4px;
+}
+
+/* Modernized stat boxes */
+.stat-b {
+  background: linear-gradient(135deg, var(--dark-2), var(--dark-3));
+  position: relative; overflow: hidden;
+}
+.stat-b::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(74,222,128,0.3), transparent);
+}
+
+/* Right panel title with glow line */
+.pr-top {
+  background: linear-gradient(180deg, rgba(74,222,128,0.02), transparent);
+}
+.mbg {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.85); backdrop-filter: blur(16px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.mbg.open { display: flex; }
+.mbox {
+  background: var(--dark-2); border: 1px solid var(--border-2);
+  border-radius: 18px; padding: 28px; width: 400px; max-width: 95vw;
+  box-shadow: 0 0 0 1px rgba(74,222,128,0.08), 0 40px 80px rgba(0,0,0,.6);
+  animation: mpop .3s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+.mbox::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(74,222,128,0.5), transparent);
+  border-radius: 18px 18px 0 0;
+}
+@keyframes mpop { from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1} }
+.mt { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.ms { font-size: 12px; color: var(--gray-2); line-height: 1.7; margin-bottom: 18px; }
+.ms a { color: var(--green); text-decoration: none; }
+.ms a:hover { text-decoration: underline; }
+.mlbl { font-family: var(--mono); font-size: 9px; color: var(--gray-3); letter-spacing: 1.5px; text-transform: uppercase; display: block; margin-bottom: 5px; }
+.min {
+  width: 100%; background: var(--dark-3); border: 1px solid var(--border);
+  color: var(--white); padding: 10px 13px; border-radius: 9px;
+  font-family: var(--mono); font-size: 12px; outline: none; margin-bottom: 14px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.min:focus { border-color: rgba(74,222,128,0.4); box-shadow: 0 0 0 3px rgba(74,222,128,0.08); }
+.macts { display: flex; gap: 8px; }
+.msave {
+  flex: 1; background: var(--green); color: var(--black);
+  border: none; padding: 11px; border-radius: 9px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s; box-shadow: 0 0 20px var(--green-glow);
+}
+.msave:hover { background: var(--green-2); }
+.mcancel {
+  background: var(--dark-3); border: 1px solid var(--border);
+  color: var(--gray-2); padding: 11px 14px; border-radius: 9px;
+  font-family: var(--font); font-size: 13px; cursor: pointer; transition: all .2s;
+}
+.mcancel:hover { border-color: var(--border-2); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 20px; right: 20px; z-index: 400;
+  background: var(--dark-2); border: 1px solid var(--border-2);
+  color: var(--white); padding: 10px 16px; border-radius: 10px;
+  font-size: 12px; backdrop-filter: blur(16px);
+  transform: translateY(50px) scale(.95); opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 20px 40px rgba(0,0,0,.5);
+}
+.toast.show { transform: translateY(0) scale(1); opacity: 1; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 32px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--dark);
+}
+.footer-logo { font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--gray-3); }
+.footer-copy { font-size: 11px; color: var(--gray-3); font-family: var(--mono); }
+
+@media(max-width:1000px) {
+  .panel-body { grid-template-columns: 0 1fr 0; }
+  .panel-left, .panel-right { display: none; }
+  .feat-grid { grid-template-columns: 1fr 1fr; }
+}
+@media(max-width:600px) {
+  nav { padding: 0 16px; }
+  .nav-links { display: none; }
+  .hero { padding: 80px 20px 40px; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .app-panel { margin: 0 12px; }
+  .features { padding: 60px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curRing"></div>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-bar"><div class="scroll-progress" id="scrollProg"></div></div>
+
+<!-- 3D CANVAS BACKGROUND -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">⚡</div>
+    <span class="nav-logo-text">NEXUS</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#app">Panel</a></li>
+    <li><a href="#features">Agentlar</a></li>
+    <li><a href="#" onclick="openM('groq')">API</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-ghost" onclick="openM('groq')">Groq API</button>
+    <button class="btn-green" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">
+      Boshlash ↗
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    AI MARKETING INTELLIGENCE v5.0
+  </div>
+  <h1 class="hero-title">
+    Marketing agentlik<br>
+    <span class="green">developers</span> <span class="serif">love</span>
+  </h1>
+  <p class="hero-sub">
+    Bitta buyruq bilan 9 ta AI agent parallel ishlaydi — matn, vizual prompt, strategiya, targeting. O'zbek biznesi uchun maxsus.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-hero-primary" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">
+      Hoziroq boshlash
+    </button>
+    <button class="btn-hero-secondary" onclick="openM('groq')">
+      API kalitlarni sozlash →
+    </button>
+  </div>
+</section>
+
+<!-- LOGO STRIP -->
+<div class="logo-strip">
+  <div style="display:flex;overflow:hidden;">
+    <div class="logo-track">
+      <span class="logo-item">Groq API</span>
+      <span class="logo-item">Llama 3.3 70B</span>
+      <span class="logo-item">AI Prompt Generator</span>
+      <span class="logo-item">SMM Agent</span>
+      <span class="logo-item">Video Agent</span>
+      <span class="logo-item">Targeting Agent</span>
+      <span class="logo-item">SEO Agent</span>
+      <span class="logo-item">Copywriter Agent</span>
+      <span class="logo-item">Strategiya Agent</span>
+      <span class="logo-item">Dizayner Agent</span>
+      <span class="logo-item">Midjourney · DALL-E 3 · Firefly</span>
+      <span class="logo-item">Groq API</span>
+      <span class="logo-item">Llama 3.3 70B</span>
+      <span class="logo-item">AI Prompt Generator</span>
+      <span class="logo-item">SMM Agent</span>
+      <span class="logo-item">Video Agent</span>
+      <span class="logo-item">Targeting Agent</span>
+      <span class="logo-item">SEO Agent</span>
+      <span class="logo-item">Copywriter Agent</span>
+      <span class="logo-item">Strategiya Agent</span>
+      <span class="logo-item">Dizayner Agent</span>
+      <span class="logo-item">Midjourney · DALL-E 3 · Firefly</span>
+    </div>
+  </div>
+</div>
+
+<!-- APP SECTION -->
+<section class="app-section" id="app">
+  <p class="section-label">// AI PANEL</p>
+  <h2 class="section-title">Marketing Intelligence Panel</h2>
+
+  <div class="app-panel">
+    <!-- Panel bar -->
+    <div class="panel-bar">
+      <div class="panel-dots">
+        <div class="panel-dot pd-r"></div>
+        <div class="panel-dot pd-y"></div>
+        <div class="panel-dot pd-g"></div>
+      </div>
+      <span class="panel-title">nexus-ai-panel — marketing-intelligence</span>
+      <div class="panel-api-row">
+        <div class="api-tag" style="cursor:default;pointer-events:none">
+          <div class="dot on"></div>
+          <span>groq ✓ live</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- LEFT SIDEBAR -->
+      <div class="panel-left">
+        <div class="pl-section">
+          <div class="pl-label">Matn agentlari <span class="pl-label-count">6</span></div>
+          <div class="ag-pill" id="agc-boss"><div class="ag-icon2">🧠</div><span class="ag-name2">Bosh Agent</span><span class="ag-st idle" id="st-boss">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-boss"></div></div>
+          <div class="ag-pill" id="agc-smm"><div class="ag-icon2">📱</div><span class="ag-name2">SMM</span><span class="ag-st idle" id="st-smm">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-smm"></div></div>
+          <div class="ag-pill" id="agc-video"><div class="ag-icon2">🎬</div><span class="ag-name2">Video</span><span class="ag-st idle" id="st-video">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-video"></div></div>
+          <div class="ag-pill" id="agc-target"><div class="ag-icon2">🎯</div><span class="ag-name2">Targeting</span><span class="ag-st idle" id="st-target">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-target"></div></div>
+          <div class="ag-pill" id="agc-copy"><div class="ag-icon2">✍️</div><span class="ag-name2">Copywriter</span><span class="ag-st idle" id="st-copy">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-copy"></div></div>
+          <div class="ag-pill" id="agc-seo"><div class="ag-icon2">🔍</div><span class="ag-name2">SEO</span><span class="ag-st idle" id="st-seo">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-seo"></div></div>
+          <div class="ag-pill" id="agc-strategy"><div class="ag-icon2">📊</div><span class="ag-name2">Strategiya</span><span class="ag-st idle" id="st-strategy">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-strategy"></div></div>
+        </div>
+        <div class="pl-section">
+          <div class="pl-label">Vizual prompts <span class="pl-label-count">3</span></div>
+          <div class="ag-pill" id="agc-design"><div class="ag-icon2">🎨</div><span class="ag-name2">Dizayner</span><span class="ag-st idle" id="st-design">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-design"></div></div>
+          <div class="ag-pill" id="agc-insta"><div class="ag-icon2">📸</div><span class="ag-name2">Instagram</span><span class="ag-st idle" id="st-insta">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-insta"></div></div>
+          <div class="ag-pill" id="agc-banner"><div class="ag-icon2">🖼️</div><span class="ag-name2">Banner</span><span class="ag-st idle" id="st-banner">idle</span></div>
+          <div class="ag-bar-w"><div class="ag-bar-f" id="bar-banner"></div></div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="panel-center">
+        <div class="pc-cmd">
+          <div class="pc-lbl">// Soha tanlang</div>
+          <div class="soha-wrap">
+            <div class="sc active" onclick="selS(this,'Qurilish')">🏗️ Qurilish</div>
+            <div class="sc" onclick="selS(this,'Restoran')">🍽️ Restoran</div>
+            <div class="sc" onclick="selS(this,'Klinika')">🏥 Klinika</div>
+            <div class="sc" onclick="selS(this,'Fitnes')">💪 Fitnes</div>
+            <div class="sc" onclick="selS(this,'Avtosalon')">🚗 Avtosalon</div>
+            <div class="sc" onclick="selS(this,'Dokon')">🛍️ Do'kon</div>
+            <div class="sc" onclick="selS(this,'Talim')">📚 Ta'lim</div>
+            <div class="sc" onclick="selS(this,'Gozellik')">💄 Go'zallik</div>
+            <div class="sc" onclick="selS(this,'IT')">💻 IT</div>
+          </div>
+          <div class="pc-lbl">// Agentlarni tanlang</div>
+          <div class="agt-wrap" id="agtRow"></div>
+          <div class="cmd-wrap">
+            <textarea class="cmd-ta" id="cmdIn" placeholder="Buyruq bering... Masalan: Toshkentdagi qurilish kompaniyasi uchun to'liq marketing paketi — bozor tahlili, Instagram postlar, professional rasmlar, video scenariy va lead topish strategiyasi kerak"></textarea>
+            <div class="cmd-ft">
+              <div class="hints">
+                <div class="hn" onclick="setH('Tolik marketing paketi — matn, rasm, strategiya')">📦 To'liq</div>
+                <div class="hn" onclick="setH('30 kunlik kontent rejasi + Instagram postlar + rasmlar')">📅 Kontent</div>
+                <div class="hn" onclick="setH('Raqobatchilar tahlili va farqlash strategiyasi')">🔍 Tahlil</div>
+                <div class="hn" onclick="setH('Brend identifikatsiyasi — logo, ranglar, ton of voice')">🎨 Brend</div>
+              </div>
+              <button class="run-btn" id="runBtn" onclick="runAll()">
+                <div class="rspin" id="bspin"></div>
+                <span id="btxt">⚡ Run</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="pc-results" id="resWrap">
+          <div class="empty" id="emptyEl">
+            <div class="empty-ico">⚡</div>
+            <div style="font-size:12px;color:var(--gray-3)">Soha tanlang va buyruq bering</div>
+            <div style="font-size:10px;color:var(--gray-3);opacity:.6;font-family:var(--mono)">// 9 agent parallel ishlaydi · Vizual agentlar AI prompt beradi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="panel-right">
+        <div class="pr-top">
+          <div class="pr-lbl">// statistika</div>
+          <div class="stat-g">
+            <div class="stat-b"><div class="sn" id="stS">0</div><div class="sl">Sessiya</div></div>
+            <div class="stat-b"><div class="sn" id="stA">9</div><div class="sl">Agent</div></div>
+            <div class="stat-b"><div class="sn" id="stR">0</div><div class="sl">Natija</div></div>
+            <div class="stat-b"><div class="sn" id="stT">—</div><div class="sl">Vaqt</div></div>
+          </div>
+        </div>
+        <div class="pr-lbl" style="padding:10px 12px 4px;border-bottom:none;">// tarix</div>
+        <div class="pr-log" id="logEl">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--gray-3);padding:16px;text-align:center">// hali faoliyat yo'q</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <p class="section-label">// AGENTLAR</p>
+  <h2 class="section-title">9 ta AI agent, bir vaqtda</h2>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="feat-icon">📱</div><div class="feat-title">SMM Agent</div><div class="feat-desc">7 ta Instagram post, 7 ta Telegram post, Stories g'oyalari, 30 kunlik kontent taqvimi va o'sish strategiyasi.</div></div>
+    <div class="feat-card"><div class="feat-icon">🎬</div><div class="feat-title">Video Agent</div><div class="feat-desc">Reels/TikTok uchun to'liq scenariylar, hook yaratish, montaj yo'riqnomasi va viral taktikalar.</div></div>
+    <div class="feat-card"><div class="feat-icon">🎯</div><div class="feat-title">Targeting Agent</div><div class="feat-desc">3 ta ads kampaniya, auditoriya segmentlari, lead topish usullari va ROI hisob-kitobi.</div></div>
+    <div class="feat-card"><div class="feat-icon">✍️</div><div class="feat-title">Copywriter Agent</div><div class="feat-desc">Landing page copy, reklama matnlari, CTA jumlalar, e'tiroz boshqaruvi va messenger skriptlari.</div></div>
+    <div class="feat-card"><div class="feat-icon">🔍</div><div class="feat-title">SEO Agent</div><div class="feat-desc">Kalit so'zlar tahlili, kontent strategiya, local SEO va Google My Business optimizatsiyasi.</div></div>
+    <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Strategiya Agent</div><div class="feat-desc">Bozor va raqobat tahlili, 3-6 oylik marketing reja, byudjet taqsimoti va funnel strategiyasi.</div></div>
+    <div class="feat-card feat-card--visual"><div class="feat-icon">🎨</div><div class="feat-title">Dizayner Agent <span class="feat-badge">AI Prompts</span></div><div class="feat-desc">Soha tahlili, 4 ta kreativ vizual idea + Midjourney/DALL-E/Firefly uchun professional promptlar. Aspect ratio qo'llanmasi bilan.</div></div>
+    <div class="feat-card feat-card--visual"><div class="feat-icon">📸</div><div class="feat-title">Instagram Agent <span class="feat-badge">AI Prompts</span></div><div class="feat-desc">Instagram vizual strategiya, 4 ta post kontsepsiyasi va professional AI image promptlar — to'g'ri aspect ratiolar bilan.</div></div>
+    <div class="feat-card feat-card--visual"><div class="feat-icon">🖼️</div><div class="feat-title">Banner Agent <span class="feat-badge">AI Prompts</span></div><div class="feat-desc">Reklama banner strategiyasi, Facebook/Story/Billboard kontsepsiyalari va professional AI promptlar — har format uchun.</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEXUS AI</div>
+  <div class="footer-copy">// AI Marketing Intelligence v5.0 — O'zbekiston uchun · Vizual agentlar AI prompt beradi</div>
+</footer>
+
+<!-- MODALS -->
+<div class="mbg" id="groqM">
+  <div class="mbox">
+    <div class="mt">🤖 Groq API Kalit</div>
+    <div class="ms">Barcha agentlar uchun — <strong style="color:var(--green)">100% bepul!</strong><br>
+    <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a> → Login → API Keys → Create<br>
+    <span style="font-size:10px;color:var(--gray-3)">Model: Llama 3.3 70B · Dizayner, Instagram, Banner → AI prompt generator</span></div>
+    <label class="mlbl">Groq API Key</label>
+    <input type="password" class="min" id="groqIn" placeholder="gsk-...">
+    <div class="macts">
+      <button class="msave" onclick="saveGroq()">💾 Saqlash</button>
+      <button class="mcancel" onclick="closeM('groq')">Bekor</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   3D CANVAS — FLOATING CUBES
+═══════════════════════════════════ */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, cubes = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Cube {
+  constructor() { this.reset(true); }
+  reset(init = false) {
+    this.x = Math.random() * W;
+    this.y = init ? Math.random() * H : H + 60;
+    this.z = Math.random() * 0.7 + 0.1;
+    this.size = (20 + Math.random() * 50) * this.z;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = -(0.2 + Math.random() * 0.5) * this.z;
+    this.rot = Math.random() * Math.PI * 2;
+    this.rotV = (Math.random() - 0.5) * 0.008;
+    this.alpha = 0.04 + Math.random() * 0.12 * this.z;
+    this.color = Math.random() > 0.5 ? [74,222,128] : [34,211,238];
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    const s = this.size;
+    const d = s * 0.4;
+    const [r,g,b] = this.color;
+    const a = this.alpha;
+
+    // Front face
+    ctx.beginPath();
+    ctx.rect(-s/2, -s/2, s, s);
+    ctx.fillStyle = `rgba(${r},${g},${b},${a * 0.6})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${r},${g},${b},${a * 2})`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Top face
+    ctx.beginPath();
+    ctx.moveTo(-s/2, -s/2);
+    ctx.lineTo(-s/2 + d, -s/2 - d);
+    ctx.lineTo(s/2 + d, -s/2 - d);
+    ctx.lineTo(s/2, -s/2);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${r},${g},${b},${a * 0.9})`;
+    ctx.fill();
+    ctx.stroke();
+
+    // Right face
+    ctx.beginPath();
+    ctx.moveTo(s/2, -s/2);
+    ctx.lineTo(s/2 + d, -s/2 - d);
+    ctx.lineTo(s/2 + d, s/2 - d);
+    ctx.lineTo(s/2, s/2);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${r},${g},${b},${a * 0.4})`;
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy; this.rot += this.rotV;
+    if (this.y < -100) this.reset();
+  }
+}
+
+for (let i = 0; i < 35; i++) cubes.push(new Cube());
+
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  cubes.forEach(c => { c.update(); c.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ═══════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════ */
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('curRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.left = (mx - 4) + 'px';
+  cur.style.top = (my - 4) + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx - 16) * 0.12;
+  ry += (my - ry - 16) * 0.12;
+  curRing.style.left = rx + 'px';
+  curRing.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('button,a,.sc,.at,.hn,.feat-card,.soha-chip').forEach(el => {
+  el.addEventListener('mouseenter', () => curRing.classList.add('hover'));
+  el.addEventListener('mouseleave', () => curRing.classList.remove('hover'));
+});
+
+/* ═══════════════════════════════════
+   SCROLL ANIMATIONS
+═══════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  const prog = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('scrollProg').style.width = prog + '%';
+});
+
+// Intersection Observer for feat cards
+const io = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feat-card').forEach(c => io.observe(c));
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let groqKey = localStorage.getItem('nx_groq') || '';
+let soha = 'Qurilish';
+let sessN = 0, resN = 0, times = [];
+let active = new Set();
+
+/* ═══════════════════════════════════
+   AGENTS CONFIG
+═══════════════════════════════════ */
+const TEXT_AGENTS = [
+  { id:'smm', e:'📱', n:'SMM Agent',
+    p:(s,c)=>`Sen ${s} sohasida 10 yillik tajribaga ega SMM mutaxassisissan. O'zbekiston bozorini yaxshi bilasan.\n\nSoha: ${s}\nVazifa: ${c}\n\n📱 INSTAGRAM (tayyor, hoziroq ishlatsa bo'ladi):\n• 7 ta feed post — sarlavha, matn (emoji bilan), 15-20 hashtag\n• 5 ta Stories g'oyasi — nima ko'rinadi, nima yoziladi\n• 3 ta Reels g'oyasi — mavzu, hook, CTA\n• Carousel post — 5 slayd, har slaydda matn\n\n📱 TELEGRAM:\n• 7 ta tayyor post\n• Pinned post matni\n• Bio/tavsif matni\n\n⏰ KONTENT TAQVIMI:\n• 30 kunlik posting rejasi\n• Eng yaxshi vaqtlar (soat bo'yicha)\n• Haftalik mavzular\n\n📊 O'SISH STRATEGIYASI:\n• Followers jalb qilish\n• Engagement oshirish\n• Raqobatchilardan farq qilish\n\nO'zbek tilida, tayyor formatda yoz.` },
+  { id:'video', e:'🎬', n:'Video Agent',
+    p:(s,c)=>`Sen ${s} sohasida professional video rejissyor sisan.\n\nSoha: ${s}\nVazifa: ${c}\n\n🎬 REELS/TIKTOK SCENARIYLARI:\n• Scenariy 1 (30 sek) — "Muammo-Yechim": sahnama-sahna\n• Scenariy 2 (45 sek) — "Before/After": batafsil\n• Scenariy 3 (60 sek) — "Backstage": batafsil\n• Har birining hook (0-3 sek) va CTA\n\n🎥 YOUTUBE:\n• 2 ta shorts scenariy (60-90 sek)\n• 1 ta uzun video outline (5-10 daqiqa)\n\n🎨 VIZUAL YO'RIQNOMA:\n• Rang palitrasi va estetika\n• Musiqa janri\n• Montaj uslubi (transitions, effektlar)\n• Thumbnail g'oyasi\n\n📈 VIRAL TAKTIKALAR:\n• Trend qo'llash\n• Algoritm optimizatsiya\n\nO'zbek tilida, batafsil scenariy ko'rinishida.` },
+  { id:'target', e:'🎯', n:'Targeting Agent',
+    p:(s,c)=>`Sen ${s} sohasida lead generation mutaxassisissan.\n\nSoha: ${s}\nVazifa: ${c}\n\n👥 AUDITORIYA TAHLILI:\n• Asosiy segment: yosh, jins, daromad, joylashuv\n• Psixografik portret: qadriyatlar, og'riqlar, orzular\n• Online xulq-atvor\n\n🎯 ADS SOZLASH:\n• Kampaniya 1 (Cold audience): batafsil targeting\n• Kampaniya 2 (Retargeting): sozlamalar\n• Kampaniya 3 (Lookalike): o'xshash auditoriya\n\n📊 LEAD TOPISH:\n• Organik: 5 ta bepul usul (qadamlar bilan)\n• Pullik: Meta/Google Ads strategiyasi\n• Hamkorlik imkoniyatlari\n\n💰 ROI HISOB:\n• Minimal byudjet — kutilgan natija\n• O'rtacha byudjet — CPL hisob\n• Optimal byudjet uchun prognoz\n\n🔄 FUNNEL:\n• Awareness → Consideration → Conversion\n\nO'zbek tilida, aniq raqamlar bilan.` },
+  { id:'copy', e:'✍️', n:'Copywriter Agent',
+    p:(s,c)=>`Sen ${s} sohasida dunyodarsajali copywriter sisan.\n\nSoha: ${s}\nVazifa: ${c}\n\n💎 BREND XABAR:\n• Tagline (3 variant)\n• Mission statement\n• USP — nima uchun aynan siz?\n• Tone of Voice\n\n📝 REKLAMA MATNLARI:\n• Qisqa (15-30 so'z): 5 ta variant\n• O'rtacha (50-80 so'z): 3 ta variant\n• Uzun (150-200 so'z): 2 ta variant\n\n🔥 LANDING PAGE:\n• Hero section: sarlavha + CTA (5 variant)\n• Benefits: 6 ta foyda\n• FAQ: 8 ta savol-javob\n• Footer CTA\n\n📣 E'TIROZ BOSHQARUVI:\n• Top 8 e'tiroz va har biriga 2-3 ta javob\n• "Qimmat" e'tiroziga maxsus javob\n\n💬 MESSENGER SKRIPTLARI:\n• Birinchi xabar (cold outreach)\n• Follow-up (3 variant)\n• Yopish (closing) jumlalari\n\nO'zbek tilida, tayyor formatda.` },
+  { id:'seo', e:'🔍', n:'SEO Agent',
+    p:(s,c)=>`Sen ${s} sohasida SEO mutaxassisissan.\n\nSoha: ${s}\nVazifa: ${c}\n\n🔍 KALIT SO'ZLAR:\n• Asosiy kalit so'zlar (10 ta)\n• Uzun quyruqli (15 ta) — past raqobat\n• LSI (10 ta) — semantik bog'liqlar\n• Mahalliy SEO: "Toshkentda...", "O'zbekistonda..."\n\n📝 KONTENT STRATEGIYA:\n• Blog maqolalar rejasi (10 mavzu)\n• Sayt sahifalar strukturasi\n• FAQ sahifasi (10 savol-javob)\n• About Us matni\n\n📱 IJTIMOIY TARMOQLAR SEO:\n• Instagram bio optimizatsiyasi\n• Telegram kanal tavsifi\n• YouTube optimizatsiyasi\n\n🌐 TEXNIK MASLAHATLAR:\n• Local SEO: Google My Business\n• Backlink strategiyasi (5 usul)\n• Bepul monitoring vositalari\n\nO'zbek tilida, amaliy va batafsil.` },
+  { id:'strategy', e:'📊', n:'Strategiya Agent',
+    p:(s,c)=>`Sen ${s} sohasida tajribali biznes-strateg sisan.\n\nSoha: ${s}\nVazifa: ${c}\n\n📊 BOZOR TAHLILI:\n• O'zbekistonda ${s} bozori tendensiyalari\n• Asosiy o'yinchilar va raqobat\n• Bozor bo'shliqlari\n• Mijozlarning eng katta shikoyatlari\n\n🏆 RAQOBAT TAHLILI:\n• 3-5 ta asosiy raqobatchi — kuchli/zaif tomonlari\n• Ular nima qilmayapti? (bo'shliqlar)\n• Sizning farqlash imkoniyatingiz\n\n🎯 MARKETING REJASI:\n• 3 oylik reja (oy bo'yicha maqsadlar)\n• 6 oylik o'sish rejasi\n• KPI va ko'rsatkichlar\n\n💰 BYUDJET:\n• $500/oy: qayerga necha % sarflash\n• $1000/oy plan\n• Maksimal ROI uchun prioritetlar\n\n📈 O'SISH TAKTIKALARI:\n• Tezkor natija: 5 ta quick wins\n• Uzoq muddatli: 5 ta strategiya\n\nO'zbek tilida, konkret raqamlar bilan.` }
+];
+
+// Vizual Prompt Generator agentlari — qisqa, lekin professional
+const IMG_AGENTS = [
+  { id:'design', e:'🎨', n:'Dizayner Agent', type:'prompt',
+    p:(s,c)=>`Sen kreativ dizayner va AI prompt muhandisissan. ${s} sohasida "${c}" uchun vizual identifikatsiya paketi tayyorla. O'zbek tilida yoz.
+
+SOHA: ${s} | LOYIHA: ${c}
+
+1) SOHA TAHLILI (${s}):
+• Dominant vizual trendlar va auditoriya estetikasi
+• Maqsadli rang palitrasi (HEX kodlar bilan, 3-4 rang)
+• Raqobatchilardan vizual farqlash strategiyasi
+
+2) 4 TA KREATIV IDEA:
+LOGO: geometrik shakl + rang + font tavsiyasi + stil (minimalist/bold/luxury)
+MOOD BOARD: kayfiyat kalit so'zlari + fotosurat uslubi + tekstura
+PROMO POSTER: asosiy vizual element + kompozitsiya + CTA
+BRAND KIT: social media template tizimi + typography pairing
+
+3) AI IMAGE PROMPTS (Midjourney/DALL-E 3/Firefly uchun):
+[LOGO 1:1] "${c}, ${s} logo, minimalist geometric, [RANG], white background, vector style, professional branding, --ar 1:1 --style raw"
+[MOOD 16:9] "${s} brand mood board for ${c}, [KAYFIYAT] atmosphere, editorial layout, premium lifestyle, --ar 16:9 --v 6"
+[POSTER 4:5] "${c} promo poster, ${s} industry, cinematic lighting, dark luxury background, professional advertising, --ar 4:5 --style raw"
+[KIT 1:1] "${s} brand instagram template for ${c}, consistent visual system, [RANG] accent, clean typography, --ar 1:1 --v 6"
+
+4) ASPECT RATIO QO'LLANMASI:
+• Instagram Feed: 1:1 (1080×1080) | Portrait: 4:5 (1080×1350)
+• Stories/Reels: 9:16 (1080×1920)
+• Facebook Ad: 16:9 (1200×628)
+• LinkedIn: 4:1 (1584×396) | Billboard: 14:5
+• ${s} sohasiga ENG MOS format: [TAVSIYA + SABABI]
+
+Har bir promptdagi [QAVS] ni soha va loyihaga mos aniq qiymatlar bilan to'ldiring.`
+  },
+  { id:'insta', e:'📸', n:'Instagram Agent', type:'prompt',
+    p:(s,c)=>`Sen Instagram vizual strateg va AI prompt muhandisissan. ${s} sohasida "${c}" uchun Instagram vizual strategiyasi tayyorla. O'zbek tilida yoz.
+
+SOHA: ${s} | LOYIHA: ${c}
+
+1) INSTAGRAM VIZUAL STRATEGIYA (${s}):
+• ${s} auditoriyasi uchun eng samarali estetika va kayfiyat
+• Color grading tavsiyasi + Grid tizimi (Puzzle/Row/Checker)
+• Eng yuqori reach oladigan format: [FORMAT + SABABI]
+
+2) 4 TA POST KONTSEPSIYASI:
+POST 1 CINEMATIC: vizual fikr + hook elementi + caption strategiyasi
+POST 2 MINIMAL: mahsulot/xizmat showcase + yorug'lik + props
+POST 3 BTS: autentik moment + kadrlar ro'yxati (3-5 kadr)
+POST 4 RESULTS: before/after vizual + typography layout + trust element
+
+3) AI IMAGE PROMPTS:
+[POST1 4:5] "${c}, ${s} photography, cinematic style, dramatic lighting, moody editorial, film grain, magazine aesthetic, --ar 4:5 --style raw --q 2"
+[POST2 1:1] "${s} service showcase for ${c}, clean minimal, soft diffused light, elegant flat lay, luxury lifestyle, [BRAND_COLOR], --ar 1:1 --v 6"
+[POST3 4:5] "${s} behind the scenes for ${c}, candid documentary, natural window light, 35mm feel, authentic, --ar 4:5 --style raw"
+[POST4 1:1] "${s} results for ${c}, before after split, clean infographic, bold typography, professional trust aesthetic, --ar 1:1"
+
+4) INSTAGRAM FORMAT GUIDE:
+• Feed Square: 1:1 (1080×1080px)
+• Feed Portrait: 4:5 (1080×1350px) ← ENG KO'P REACH
+• Stories/Reels: 9:16 (1080×1920px)
+• Carousel: barcha slayds bir xil ratio
+
+Har bir promptdagi [QAVS] ni aniq qiymatlar bilan to'ldiring.`
+  },
+  { id:'banner', e:'🖼️', n:'Banner Agent', type:'prompt',
+    p:(s,c)=>`Sen digital advertising dizayner va AI prompt muhandisissan. ${s} sohasida "${c}" uchun reklama bannerlari strategiyasi tayyorla. O'zbek tilida yoz.
+
+SOHA: ${s} | LOYIHA: ${c}
+
+1) BANNER STRATEGIYASI (${s}):
+• ${s} targetidagi odamlarni to'xtatadigan vizual hook
+• CTR oshiradigan rang psixologiyasi (soha asosida)
+• Matn-vizual balans tavsiyasi + copywriting qoidalari
+
+2) 4 TA BANNER KONTSEPSIYASI:
+FACEBOOK AD: hero element + sarlavha (5-7 so'z) + CTA tugmasi + visual hierarchy
+DIGITAL DISPLAY: eye-catching element + brand rang + micro-copy + urgency
+STORY AD: 3-sek qoida + vertikal kompozitsiya + swipe-up CTA joylashuvi
+BILLBOARD: minimal element printsipi + 3-sek visibility + katta format font
+
+3) AI IMAGE PROMPTS:
+[FACEBOOK 16:9] "${c}, ${s} facebook ads banner, bold hero image, professional dark bg, neon accent, headline space left, CTA area bottom right, high CTR design, --ar 16:9 --v 6"
+[DISPLAY 3:2] "${s} digital display ad for ${c}, eye-catching, dynamic composition, [BRAND_COLOR] dominant, energy and motion, impactful marketing, --ar 3:2 --style raw"
+[STORY 9:16] "${s} instagram story ad for ${c}, vertical full-bleed, mobile-first, dramatic gradient, bold text space top 1/3, CTA bottom 1/4, thumb-stopping, --ar 9:16 --v 6"
+[BILLBOARD 14:5] "${s} outdoor billboard for ${c}, large scale, single powerful visual, minimal text, dramatic lighting, cinematic composition, --ar 14:5 --style raw"
+
+4) FORMAT STANDARTI:
+• Facebook Feed Ad: 16:9 (1200×628) | Square: 1:1 (1080×1080)
+• Instagram Stories Ad: 9:16 (1080×1920)
+• Google Display: 300×250, 728×90, 160×600
+• LinkedIn Ad: 2.7:1 (1200×627)
+• Billboard: 14:5 standart | 3:1 yoki 4:1 landscape
+
+Har bir promptdagi [QAVS] ni soha va loyihaga mos aniq qiymatlar bilan to'ldiring.`
+  }
+];
+
+
+const ALL_AGENTS = [...TEXT_AGENTS, ...IMG_AGENTS];
+ALL_AGENTS.forEach(a => active.add(a.id));
+
+/* ═══════════════════════════════════
+   RENDER TOGGLES
+═══════════════════════════════════ */
+function renderToggles() {
+  document.getElementById('agtRow').innerHTML = ALL_AGENTS.map(a=>`
+    <div class="at ${active.has(a.id)?'on':''}" onclick="togAgt('${a.id}',this)">${a.e} ${a.n.replace(' Agent','')}</div>`).join('');
+}
+function togAgt(id, el) {
+  active.has(id) ? active.delete(id) : active.add(id);
+  el.classList.toggle('on');
+}
+
+/* ═══════════════════════════════════
+   API CALLS
+═══════════════════════════════════ */
+async function callGroq(prompt, maxTok=1800) {
+  const r = await fetch('/api/groq', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ prompt, max_tokens: maxTok })
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(()=>({error:'Server xatosi'}));
+    if (r.status===429) {
+      const wait = parseInt((e.error||'').match(/try again in (\d+)/i)?.[1]||'15') * 1000 + 2000;
+      await new Promise(res=>setTimeout(res, wait));
+      return callGroq(prompt, maxTok);
+    }
+    throw new Error(e.error || `HTTP ${r.status}`);
+  }
+  return (await r.json()).result;
+}
+
+
+
+
+/* ═══════════════════════════════════
+   MAIN RUN
+═══════════════════════════════════ */
+async function runAll() {
+  const agents = ALL_AGENTS.filter(a=>active.has(a.id));
+  if (!agents.length) { showToast('⚠️ Kamida 1 ta agent tanlang!'); return; }
+  const cmd = document.getElementById('cmdIn').value.trim();
+  if (!cmd) { showToast('⚠️ Buyruq kiriting!'); return; }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  document.getElementById('bspin').style.display = 'block';
+  document.getElementById('btxt').textContent = 'Running...';
+  document.getElementById('emptyEl').style.display = 'none';
+
+  sessN++;
+  const t0 = Date.now(), sid = Date.now();
+  const now = new Date();
+  const ts = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+  setAg('boss','working',100);
+
+  const sEl = document.createElement('div');
+  sEl.className = 'sess'; sEl.id = `s-${sid}`;
+  sEl.innerHTML = `
+    <div class="sess-h">
+      <span class="sess-soha">${soha}</span>
+      <span class="sess-cmd">${cmd.length>65?cmd.slice(0,65)+'...':cmd}</span>
+      <span class="sess-time">${ts}</span>
+    </div>
+    <div id="r-${sid}"></div>`;
+  document.getElementById('resWrap').prepend(sEl);
+  const rEl = document.getElementById(`r-${sid}`);
+
+  agents.forEach(a => {
+    rEl.innerHTML += `
+      <div class="rc" id="c-${sid}-${a.id}">
+        <div class="rc-h"><span class="rc-e">${a.e}</span><span class="rc-t">${a.n}</span><span class="rc-b ld" id="b-${sid}-${a.id}">running</span></div>
+        <div class="rc-body ld" id="t-${sid}-${a.id}"><div class="ld-dots"><div class="ld-d"></div><div class="ld-d"></div><div class="ld-d"></div></div>Tayyorlanmoqda...</div>
+      </div>`;
+  });
+
+  setAg('boss','done',100);
+
+  // Matn agentlarini parallel, vizual agentlarni ketma-ket (TPM limit uchun)
+  const textAgents = agents.filter(a => !a.type);
+  const visualAgents = agents.filter(a => a.type === 'prompt');
+
+  await Promise.all([
+    // Matn agentlari parallel
+    ...textAgents.map(async ag => {
+      setAg(ag.id, 'working', 60);
+      try {
+        const result = await callGroq(ag.p(soha, cmd), 1800);
+        const el = document.getElementById(`t-${sid}-${ag.id}`);
+        el.className = 'rc-body'; el.textContent = result;
+        const safe = result.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+        el.insertAdjacentHTML('afterend', `<button class="cp-btn" onclick="cpTxt(this,\`${safe}\`)">📋 Nusxa olish</button>`);
+        const b = document.getElementById(`b-${sid}-${ag.id}`);
+        b.textContent = 'done ✓'; b.className = 'rc-b ok';
+        setAg(ag.id, 'done', 100); resN++;
+      } catch(err) {
+        const el = document.getElementById(`t-${sid}-${ag.id}`);
+        if (el) { el.className='rc-body'; el.textContent=`❌ ${err.message}`; }
+        const b = document.getElementById(`b-${sid}-${ag.id}`);
+        if (b) { b.textContent='error'; b.className='rc-b er'; }
+        setAg(ag.id, 'idle', 0);
+      }
+    }),
+    // Vizual agentlar ketma-ket (TPM bosimini kamaytirish)
+    (async () => {
+      for (const ag of visualAgents) {
+        setAg(ag.id, 'working', 60);
+        try {
+          const result = await callGroq(ag.p(soha, cmd), 1200);
+          const el = document.getElementById(`t-${sid}-${ag.id}`);
+          el.className = 'rc-body'; el.textContent = result;
+          const safe = result.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+          el.insertAdjacentHTML('afterend', `<button class="cp-btn" onclick="cpTxt(this,\`${safe}\`)">📋 Nusxa olish</button>`);
+          const b = document.getElementById(`b-${sid}-${ag.id}`);
+          b.textContent = 'done ✓'; b.className = 'rc-b ok';
+          setAg(ag.id, 'done', 100); resN++;
+        } catch(err) {
+          const el = document.getElementById(`t-${sid}-${ag.id}`);
+          if (el) { el.className='rc-body'; el.textContent=`❌ ${err.message}`; }
+          const b = document.getElementById(`b-${sid}-${ag.id}`);
+          if (b) { b.textContent='error'; b.className='rc-b er'; }
+          setAg(ag.id, 'idle', 0);
+        }
+      }
+    })()
+  ]);
+
+  const elapsed = ((Date.now()-t0)/1000).toFixed(1);
+  times.push(parseFloat(elapsed));
+  const avg = (times.reduce((a,b)=>a+b,0)/times.length).toFixed(1);
+  document.getElementById('stS').textContent = sessN;
+  document.getElementById('stR').textContent = resN;
+  document.getElementById('stT').textContent = avg+'s';
+  addLog(soha, cmd, ts);
+
+  btn.disabled = false;
+  document.getElementById('bspin').style.display = 'none';
+  document.getElementById('btxt').textContent = '⚡ Run';
+  setTimeout(()=>{ ALL_AGENTS.forEach(a=>setAg(a.id,'idle',0)); setAg('boss','idle',0); }, 3000);
+  showToast(`✅ ${agents.length} agent natija tayyorladi! (${elapsed}s)`);
+}
+
+/* ═══════════════════════════════════
+   UTILS
+═══════════════════════════════════ */
+function setAg(id, st, pct) {
+  const s = document.getElementById(`st-${id}`);
+  const b = document.getElementById(`bar-${id}`);
+  const c = document.getElementById(`agc-${id}`);
+  if (!s) return;
+  s.className = `ag-st ${st}`;
+  s.textContent = st;
+  if (b) b.style.width = pct + '%';
+  if (c) c.className = `ag-pill ${st==='idle'?'':st}`;
+}
+
+function selS(el, v) {
+  document.querySelectorAll('.sc').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active'); soha = v;
+}
+function setH(t) { document.getElementById('cmdIn').value=t; document.getElementById('cmdIn').focus(); }
+function cpTxt(btn, txt) {
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent='✓ Nusxalandi!';
+    setTimeout(()=>btn.textContent='📋 Nusxa olish', 2000);
+  });
+}
+function dlImg(url, name) {
+  const a = document.createElement('a');
+  a.href=url; a.download=name+'.png'; a.target='_blank';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function addLog(s, c, t) {
+  const l = document.getElementById('logEl');
+  const sh = c.length > 38 ? c.slice(0,38)+'...' : c;
+  const it = document.createElement('div');
+  it.className = 'log-i';
+  it.innerHTML = `<div class="log-s">${s}</div><div class="log-c">${sh}</div><div class="log-t">${t}</div>`;
+  if (l.querySelector('[style]')) l.innerHTML = '';
+  l.prepend(it);
+}
+
+function openM(t) {
+  if (t==='groq') document.getElementById('groqIn').value = groqKey;
+  document.getElementById(`${t}M`).classList.add('open');
+}
+function closeM(t) { document.getElementById(`${t}M`).classList.remove('open'); }
+
+function saveGroq() {
+  const k = document.getElementById('groqIn').value.trim();
+  if (!k) { showToast('❌ Kalit kiriting!'); return; }
+  groqKey = k; localStorage.setItem('nx_groq', k);
+  document.getElementById('groqDot').className = 'dot on';
+  document.getElementById('groqTxt').textContent = 'groq ✓';
+  closeM('groq'); showToast('✅ Groq API saqlandi!');
+}
+
+['groqM'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+});
+
+let tT;
+function showToast(m) {
+  const t = document.getElementById('toastEl');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(tT); tT = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// INIT
+if (groqKey) { document.getElementById('groqDot').className='dot on'; document.getElementById('groqTxt').textContent='groq ✓'; }
+renderToggles();
+</script>
+</body>
+</html>
